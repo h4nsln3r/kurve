@@ -74,17 +74,11 @@ export class ArenaRenderer {
       if (p.x == null || p.y == null) continue;
       if (state.phase !== "countdown" && !p.alive) continue;
 
+      // Solid colored tip only — a white inset read as flicker when the head moved
       ctx.fillStyle = p.colorHex;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, HEAD_RADIUS + 0.6, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, HEAD_RADIUS + 0.75, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.fillStyle = "#fff";
-      ctx.globalAlpha = 0.55;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, HEAD_RADIUS * 0.45, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
     }
   }
 
@@ -113,12 +107,13 @@ export class ArenaRenderer {
       ctx.beginPath();
       ctx.moveTo(serverTip.x, serverTip.y);
       const dist = Math.hypot(p.x - serverTip.x, p.y - serverTip.y);
-      if (dist > 0.3 && dist < 18) ctx.lineTo(p.x, p.y);
+      // Keep tip attached even when prediction runs ahead of the last server sample
+      if (dist > 0.25 && dist < 48) ctx.lineTo(p.x, p.y);
       ctx.stroke();
     }
   }
 
-  /** Short bridge for other players. */
+  /** Bridge server trail → smoothed head so the tip never pops on/off. */
   private drawRemoteTips(state: GameSnapshot, localTrails?: Map<string, LocalTrail>): void {
     const ctx = this.ctx;
     const owned = new Set(localTrails ? [...localTrails.keys()] : []);
@@ -134,7 +129,7 @@ export class ArenaRenderer {
 
       const last = seg.points[seg.points.length - 1]!;
       const dist = Math.hypot(p.x - last.x, p.y - last.y);
-      if (dist < 0.4 || dist > 18) continue;
+      if (dist < 0.25 || dist > 48) continue;
 
       ctx.strokeStyle = seg.colorHex;
       ctx.lineWidth = TRAIL_WIDTH;

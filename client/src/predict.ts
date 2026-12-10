@@ -11,14 +11,16 @@ export type LocalTrail = {
 };
 
 /** Sideways drift smaller than this is left alone. */
-const CROSS_DEAD = 1.4;
+const CROSS_DEAD = 2.0;
 /** Being this far ahead of the server is normal latency, not an error. */
-const AHEAD_OK = 16;
+const AHEAD_OK = 22;
 /** Only pull the heading if it has clearly left the server curve. */
-const ANGLE_DEAD = 0.45;
-const SNAP_DISTANCE = 42;
-/** Slow enough that a correction is not a visible hitch. */
-const CORRECT_RATE = 4.5;
+const ANGLE_DEAD = 0.55;
+const SNAP_DISTANCE = 48;
+/** Gentle pull — stronger rates made the tip hitch/blink on Wi‑Fi. */
+const CORRECT_RATE = 2.2;
+/** Remote heads ease toward snapshots (lower = smoother, less snappy). */
+const REMOTE_FOLLOW = 11;
 
 function shortestAngleDelta(from: number, to: number): number {
   let d = to - from;
@@ -59,6 +61,7 @@ export class LocalPredictor {
       }
 
       if (!ownedIds.has(p.id)) {
+        // Seed remote display pose once; apply() eases toward each new snapshot
         if (!this.remotes.has(p.id)) {
           this.remotes.set(p.id, { x: p.x, y: p.y, angle: p.angle });
         }
@@ -131,7 +134,7 @@ export class LocalPredictor {
     this.lastApply = now;
     const ticks = dt * 60;
     const blend = 1 - Math.exp(-CORRECT_RATE * dt);
-    const remoteBlend = 1 - Math.exp(-18 * Math.max(dt, 1 / 144));
+    const remoteBlend = 1 - Math.exp(-REMOTE_FOLLOW * Math.max(dt, 1 / 144));
 
     return state.players.map((p) => {
       if (p.x == null || p.y == null || p.angle == null) return p;
