@@ -1,6 +1,6 @@
 import "./style.css";
 import QRCode from "qrcode";
-import { COLORS, type ColorId } from "../../shared/constants";
+import { COLORS, SPEED_PRESETS, speedPreset, type ColorId } from "../../shared/constants";
 import type { GameSnapshot, KeyBinding, LobbyState, PlayerPublic } from "../../shared/types";
 import { Net } from "./net";
 import { ArenaRenderer } from "./render";
@@ -62,6 +62,7 @@ const net = new Net({
           players: state.players,
           trails: [],
           winScore: state.winScore,
+          speedId: state.speedId,
           round: state.round,
           countdown: state.countdown,
           winnerId: state.winnerId,
@@ -74,6 +75,7 @@ const net = new Net({
           phase: state.phase,
           players: state.players,
           winScore: state.winScore,
+          speedId: state.speedId,
           round: state.round,
           countdown: state.countdown,
           winnerId: state.winnerId,
@@ -103,6 +105,7 @@ const net = new Net({
         phase: state.phase,
         players: state.players,
         winScore: state.winScore,
+        speedId: state.speedId,
         round: state.round,
         countdown: state.countdown,
         winnerId: state.winnerId,
@@ -258,6 +261,7 @@ function renderLobby(): void {
         </div>
         <div class="row">
           <span class="pill">Win score <strong>${state.winScore}</strong></span>
+          <span class="pill">Speed <strong>${speedPreset(state.speedId).label}</strong></span>
           <span class="pill">${state.players.length}/${state.maxPlayers} players</span>
           ${iAmHost() ? `<span class="pill"><strong>Host</strong></span>` : ""}
         </div>
@@ -326,9 +330,22 @@ function renderLobby(): void {
             ${
               iAmHost()
                 ? `<p class="hint">You can spectate — you don't need a snake of your own.</p>
+                   <div class="field">
+                     <label>Game speed</label>
+                     <div class="speed-picks" id="speed-picks">
+                       ${SPEED_PRESETS.map(
+                         (p) => `
+                         <button type="button" class="speed-btn${state.speedId === p.id ? " selected" : ""}" data-speed="${p.id}">
+                           <strong>${p.label}</strong>
+                           <span>${p.blurb}</span>
+                         </button>`,
+                       ).join("")}
+                     </div>
+                   </div>
                    <button class="primary" id="start">Start match</button>
                    <button class="ghost" id="reset">Reset scores</button>`
                 : `<p class="hint">Host controls appear on the computer running the server (or after claiming host).</p>
+                   <p class="hint">Speed: <strong>${speedPreset(state.speedId).label}</strong></p>
                    ${isLocalHost ? `<button id="claim-host-2">Take host seat</button>` : ""}`
             }
           </section>
@@ -461,6 +478,12 @@ function renderLobby(): void {
       showToast(qrTarget);
     }
   });
+  app.querySelectorAll("[data-speed]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const speedId = (btn as HTMLElement).dataset.speed as (typeof SPEED_PRESETS)[number]["id"];
+      net.send({ type: "host_set_speed", speedId });
+    });
+  });
   app.querySelector("#start")?.addEventListener("click", () => net.send({ type: "host_start" }));
   app.querySelector("#reset")?.addEventListener("click", () => net.send({ type: "host_reset_match" }));
 
@@ -477,7 +500,7 @@ function renderGameShell(): void {
       <div class="topbar">
         <div class="brand">
           <h1>KURVE</h1>
-          <p>Round ${state.round} · first to ${state.winScore}</p>
+          <p>Round ${state.round} · first to ${state.winScore} · ${speedPreset(state.speedId).label}</p>
         </div>
         <div class="row">
           ${iAmHost() ? `<button class="ghost" id="back-lobby">Lobby</button>` : ""}
@@ -521,7 +544,9 @@ function renderGameFrame(): void {
   }
   paintScores();
   const top = app.querySelector(".brand p");
-  if (top && snapshot) top.textContent = `Round ${snapshot.round} · first to ${snapshot.winScore}`;
+  if (top && snapshot) {
+    top.textContent = `Round ${snapshot.round} · first to ${snapshot.winScore} · ${speedPreset(snapshot.speedId).label}`;
+  }
   paintArena();
 }
 

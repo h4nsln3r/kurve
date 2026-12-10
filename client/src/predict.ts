@@ -1,4 +1,4 @@
-import { PLAYER_SPEED, TURN_RATE } from "../../shared/constants";
+import { speedPreset } from "../../shared/constants";
 import type { GameSnapshot, PlayerPublic } from "../../shared/types";
 
 type Pose = { x: number; y: number; angle: number };
@@ -164,11 +164,12 @@ export class LocalPredictor {
         this.poses.set(p.id, pose);
       }
 
+      const preset = speedPreset(state.speedId);
       const input = inputs.get(p.id);
       if (ticks > 0) {
-        if (input?.left && !input.right) pose.angle -= TURN_RATE * ticks;
-        if (input?.right && !input.left) pose.angle += TURN_RATE * ticks;
-        const dist = PLAYER_SPEED * ticks;
+        if (input?.left && !input.right) pose.angle -= preset.turn * ticks;
+        if (input?.right && !input.left) pose.angle += preset.turn * ticks;
+        const dist = preset.speed * ticks;
         pose.x += Math.cos(pose.angle) * dist;
         pose.y += Math.sin(pose.angle) * dist;
       }

@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Server } from "socket.io";
 import { randomBytes } from "node:crypto";
-import { COLORS, MAX_PLAYERS, PORT, TICK_RATE } from "../shared/constants.js";
+import { COLORS, MAX_PLAYERS, PORT, SPEED_PRESETS, TICK_RATE, type SpeedId } from "../shared/constants.js";
 import type { ClientToServer, LobbyState, NetworkInfo } from "../shared/types.js";
 import { KurveEngine } from "./game/engine.js";
 import { getNetworkInfo } from "./network.js";
@@ -31,6 +31,7 @@ function lobbyState(): LobbyState {
     players: engine.toLobbyPlayers(),
     hostSocketId: engine.hostSocketId,
     winScore: engine.winScore,
+    speedId: engine.speedId,
     round: engine.round,
     countdown: engine.countdown,
     winnerId: engine.winnerId,
@@ -198,6 +199,14 @@ function handleMessage(socketId: string, localHost: boolean, msg: ClientToServer
       const p = engine.players.get(msg.playerId);
       if (!p || p.socketId !== socketId) throw new Error("Not your player.");
       engine.updateKeys(msg.playerId, msg.keys);
+      emitLobby();
+      break;
+    }
+    case "host_set_speed": {
+      if (engine.hostSocketId !== socketId) throw new Error("Only the host can set speed.");
+      const ok = SPEED_PRESETS.some((p) => p.id === msg.speedId);
+      if (!ok) throw new Error("Unknown speed.");
+      engine.setSpeed(msg.speedId as SpeedId);
       emitLobby();
       break;
     }

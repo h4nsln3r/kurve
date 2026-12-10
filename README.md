@@ -127,6 +127,17 @@ Then everyone (including phones) uses **http://\<LAN-IP\>:3847**.
 
 ---
 
+## Speed
+
+Before starting, the host picks a pace in the lobby:
+
+| Speed | Feel |
+|-------|------|
+| Slow | Chill curves |
+| Normal | Default / classic pace |
+| Fast | Previous fixed speed |
+| Super fast | Chaos mode |
+
 ## Rules (classic)
 
 - Curves leave a trail with occasional **gaps**

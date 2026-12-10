@@ -6,15 +6,16 @@ import {
   GAP_EVERY_MIN,
   GAP_LENGTH_MAX,
   GAP_LENGTH_MIN,
+  DEFAULT_SPEED_ID,
   HEAD_RADIUS,
-  PLAYER_SPEED,
   ROUND_COUNTDOWN,
   ROUND_END_PAUSE,
   TRAIL_WIDTH,
-  TURN_RATE,
   WALL_MARGIN,
+  speedPreset,
   winScoreForPlayers,
   type ColorId,
+  type SpeedId,
 } from "../../shared/constants.js";
 import type {
   GamePhase,
@@ -65,6 +66,7 @@ export class KurveEngine {
   phase: GamePhase = "lobby";
   players = new Map<string, InternalPlayer>();
   hostSocketId: string | null = null;
+  speedId: SpeedId = DEFAULT_SPEED_ID;
   round = 0;
   countdown = 0;
   winnerId: string | null = null;
@@ -78,8 +80,23 @@ export class KurveEngine {
     return winScoreForPlayers(Math.max(2, this.players.size));
   }
 
+  get moveSpeed(): number {
+    return speedPreset(this.speedId).speed;
+  }
+
+  get turnRate(): number {
+    return speedPreset(this.speedId).turn;
+  }
+
   setHost(socketId: string | null): void {
     this.hostSocketId = socketId;
+  }
+
+  setSpeed(speedId: SpeedId): void {
+    if (this.phase !== "lobby" && this.phase !== "matchEnd") {
+      throw new Error("Speed can only be changed in the lobby.");
+    }
+    this.speedId = speedPreset(speedId).id;
   }
 
   addPlayer(opts: {
@@ -274,11 +291,13 @@ export class KurveEngine {
     const step = Math.min(dt, 0.05);
     const alive = [...this.players.values()].filter((p) => p.alive);
 
+    const turn = this.turnRate;
+    const speed = this.moveSpeed;
     for (const p of alive) {
-      if (p.left && !p.right) p.angle -= TURN_RATE * (step * 60);
-      if (p.right && !p.left) p.angle += TURN_RATE * (step * 60);
+      if (p.left && !p.right) p.angle -= turn * (step * 60);
+      if (p.right && !p.left) p.angle += turn * (step * 60);
 
-      const dist = PLAYER_SPEED * (step * 60);
+      const dist = speed * (step * 60);
       const nx = p.x + Math.cos(p.angle) * dist;
       const ny = p.y + Math.sin(p.angle) * dist;
 
@@ -431,6 +450,7 @@ export class KurveEngine {
         })),
       })),
       winScore: this.winScore,
+      speedId: this.speedId,
       round: this.round,
       countdown: this.countdown,
       winnerId: this.winnerId,

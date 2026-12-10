@@ -1,4 +1,4 @@
-import type { ColorId } from "./constants.js";
+import type { ColorId, SpeedId } from "./constants.js";
 
 export type GamePhase = "lobby" | "countdown" | "playing" | "roundEnd" | "matchEnd";
 
@@ -51,6 +51,7 @@ export interface LobbyState {
   players: PlayerPublic[];
   hostSocketId: string | null;
   winScore: number;
+  speedId: SpeedId;
   round: number;
   countdown: number;
   winnerId: string | null;
@@ -63,6 +64,7 @@ export interface GameSnapshot {
   players: PlayerPublic[];
   trails: TrailSegment[];
   winScore: number;
+  speedId: SpeedId;
   round: number;
   countdown: number;
   winnerId: string | null;
@@ -78,6 +80,7 @@ export type ClientToServer =
   | { type: "set_ready"; playerId: string; ready: boolean }
   | { type: "update_keys"; playerId: string; keys: KeyBinding }
   | { type: "host_start" }
+  | { type: "host_set_speed"; speedId: SpeedId }
   | { type: "host_reset_match" }
   | { type: "host_back_lobby" }
   | { type: "input"; playerId: string; left: boolean; right: boolean };

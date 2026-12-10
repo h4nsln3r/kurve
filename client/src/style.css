@@ -176,6 +176,33 @@ button.ghost {
   padding: 1rem;
 }
 
+.speed-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.speed-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  background: #090912;
+}
+
+.speed-btn span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.speed-btn.selected {
+  border-color: #ff7a7a;
+  background: rgba(255, 59, 59, 0.12);
+  box-shadow: 0 0 0 1px rgba(255, 122, 122, 0.35) inset;
+}
+
 .panel h2 {
   margin: 0 0 0.75rem;
   font-family: var(--font-display);
