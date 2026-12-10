@@ -70,8 +70,8 @@ export class ArenaRenderer {
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, width - 2, height - 2);
 
-    // Tip radius matches stroke width so the dot reads as the end of the line
-    const tipR = TRAIL_WIDTH * 0.52;
+    // Slightly fatter than the stroke so the tip reads clearly, still centered on the line
+    const tipR = TRAIL_WIDTH * 0.72;
     for (const p of state.players) {
       if (p.x == null || p.y == null) continue;
       if (state.phase !== "countdown" && !p.alive) continue;
