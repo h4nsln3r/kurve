@@ -1,5 +1,5 @@
 import type { GameSnapshot, TrailSegment } from "../../shared/types";
-import { HEAD_RADIUS, TRAIL_WIDTH } from "../../shared/constants";
+import { TRAIL_WIDTH } from "../../shared/constants";
 import type { LocalTrail } from "./predict";
 
 type Pt = { x: number; y: number };
@@ -70,14 +70,15 @@ export class ArenaRenderer {
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, width - 2, height - 2);
 
+    // Tip radius matches stroke width so the dot reads as the end of the line
+    const tipR = TRAIL_WIDTH * 0.52;
     for (const p of state.players) {
       if (p.x == null || p.y == null) continue;
       if (state.phase !== "countdown" && !p.alive) continue;
 
-      // Solid colored tip only — a white inset read as flicker when the head moved
       ctx.fillStyle = p.colorHex;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, HEAD_RADIUS + 0.75, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, tipR, 0, Math.PI * 2);
       ctx.fill();
     }
   }
